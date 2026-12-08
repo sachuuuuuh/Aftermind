@@ -4,13 +4,24 @@ A local-first Discord DM memory companion.
 
 ## Which code should I run?
 
-- **Canonical / maintained:** `Aftermind/` (SQLite + FTS5 memory store).
+- **Canonical / maintained (Rust rewrite):** `rust/` — the complete rewrite of
+  every feature (Discord DMs, Ollama prompting, SQLite + FTS5 memory store,
+  metadata extraction, ranking, and legacy migration).
+  ```bash
+  cd rust
+  cargo run --release
+  ```
+- **Python reference implementation:** `Aftermind/` (same behavior, SQLite +
+  FTS5 memory store).
   ```bash
   cd Aftermind
   python bot.py
   ```
 - **Legacy text-file launcher:** root `bot.py` + `memory.py`.
 - **Archives:** `Final/`, `working backup 1/`, `Working Backup 2/`. They are kept for reference and are not maintained.
+
+See [`rust/README.md`](rust/README.md) for the Rust crate layout, behavior,
+and testing notes.
 
 ## Configuration
 

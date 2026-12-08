@@ -122,6 +122,41 @@ Status values: **Open**, **Fixed**, **Won't fix / legacy**.
 
 ---
 
+## Rust rewrite
+
+The complete bot was rewritten in Rust under [`rust/`](rust/) with the same
+schema, scoring weights, thresholds, timestamp rules, migration behavior, and
+Discord/Ollama flow:
+
+- `db.rs` — WAL, `(user_id, raw_memory, timestamp)` unique index, FTS5 virtual
+  table + triggers, full-scan fallback when FTS5 is unavailable.
+- `memory_ai.rs` — Unicode tokenizer, irregular forms + light stemming,
+  word-boundary topic/emotion matching, person/place/object/subject extraction,
+  adjective/verb noise filtering, importance estimation.
+- `memory_manager.rs` — deduplicated saves, FTS candidate retrieval, ranking
+  (exact phrase 3.0, keyword 1.4, metadata-only keyword 0.7, entity 2.2, topic
+  1.8, importance 0.15, recency up to 0.5), threshold 1.75, limit clamp, UTC
+  timestamp normalization, idempotent legacy `.txt` migration.
+- `bot.rs` — owner-only DM handling, case-insensitive trigger routing,
+  Ollama chat/recall prompts with `<memories>` delimiters, typing indicator,
+  1900-character replies, shared keep-alive `reqwest` client.
+- `config.rs` / `system_prompt.rs` — `.env` loading, validation, persona text.
+
+Verification:
+
+- `cargo build --release` succeeds.
+- `cargo clippy --all-targets -- -D warnings` is clean.
+- `cargo test` passes 26 tests: 5 metadata unit tests, 5 bot/prompt/mock-Ollama
+  tests, and 16 memory regressions (the 13 Python tests plus WAL, timestamp
+  normalization, and a second-boundary duplicate-save check).
+- A manual run migrated the three repository `.txt` memories into a fresh
+  database (3 rows) and `"where is my key?"` retrieved `User:key is in the
+  box.` with score `4.287`.
+- Live Discord gateway and a real Ollama model still need credentials/hardware;
+  the Ollama HTTP path is covered by a local mock server.
+
+---
+
 ## Follow-up / remaining work
 
 1. **Rotate the Discord token in the Developer Portal. It was exposed.** The code now reads it from a git-ignored `.env`, but rotation is still required.
