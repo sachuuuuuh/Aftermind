@@ -1,0 +1,51 @@
+# Aftermind — Git ignore
+# Only necessary source/docs/config are committed. Everything else below stays
+# on disk but is never pushed.
+
+# --- Secrets (never commit real tokens) ---
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# --- Python bytecode / virtualenvs ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+*.so
+.venv/
+venv/
+ENV/
+env*/
+
+# --- Local runtime data (SQLite DB, legacy text memories) ---
+memories/
+memory.db
+memory.db-wal
+memory.db-shm
+*.sqlite
+*.sqlite3
+
+# --- Legacy / archive copies (kept on disk, not pushed) ---
+Final/
+working backup 1/
+Working Backup 2/
+
+# --- Root legacy launcher (canonical implementation lives in Aftermind/) ---
+/bot.py
+/memory.py
+/system_prompt.py
+/config.py
+
+# --- Aftermind internal / tooling ---
+.agents/
+
+# --- OS / editor ---
+.DS_Store
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
